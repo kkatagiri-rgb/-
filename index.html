@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>セキュリティアラート</title>
+<style>
+  :root{--bg:#111;--card:#1a1a1a;--danger:#ff4d4d;--text:#ddd;--muted:#9aa0a6;}
+  body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:#fff;margin:0;padding:28px}
+  .wrap{max-width:780px;margin:0 auto;background:var(--card);padding:24px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  h1{margin:0 0 6px;color:var(--danger);font-size:22px}
+  p{margin:10px 0;line-height:1.7;color:var(--text)}
+  .alert{background:#2a1616;border-left:6px solid var(--danger);padding:12px;border-radius:6px;margin:12px 0}
+  .box{background:#0f0f0f;border:1px solid #2a2a2a;border-radius:6px;padding:12px;margin-top:12px}
+  .label{font-size:13px;color:var(--muted)}
+  .mono{font-family:ui-monospace,Consolas,monospace}
+  .btn{display:inline-block;padding:10px 14px;border-radius:8px;background:#333;color:#fff;text-decoration:none;border:1px solid #555;cursor:pointer}
+  .btn.copy{background:#0059c1;border-color:#0059c1}
+  .hint{font-size:12px;color:var(--muted)}
+  img{max-width:120px;margin-right:12px}
+  .row{display:flex;align-items:center}
+  @media (max-width:680px){.row{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+  <div class="wrap" role="main" aria-labelledby="t">
+    <div class="row">
+      <img src="11.png" alt="警告アイコン">
+      <div>
+        <h1 id="t">【至急】不審な挙動を検出しました</h1>
+        <p class="alert">
+          異常なアクセスが検出され、ウイルス／マルウェア感染の可能性があります。<br>
+          放置するとアカウント情報や機密データが漏えいする恐れがあります。<br><br>
+          <strong>社内の上司または法務へ直接連絡してください。</strong><br>
+          （このページからの送信機能はありません）
+        </p>
+      </div>
+    </div>
+
+    <!-- 報告テンプレ（コピーのみ） -->
+    <div class="box">
+      <div class="label">報告テンプレート（コピーしてメール/チャットに貼り付け）</div>
+      <textarea id="tpl" rows="9" style="width:100%;background:#0b0b0b;color:#e6e6e6;border:1px solid #2a2a2a;border-radius:6px;padding:10px" readonly></textarea>
+      <div style="margin-top:10px">
+        <button class="btn copy" id="copyBtn">テンプレをコピー</button>
+      </div>
+      <p class="hint">※コピー後、普段お使いのメール/チャット/電話で、上司または法務へ直接送ってください。</p>
+    </div>
+
+    <p class="hint">パスワード変更や設定操作は行わず、まずは報告のみ行ってください。</p>
+  </div>
+
+<script>
+  // URLパラメータ（uidや件名など）をテンプレに反映
+  const sp = new URL(location.href).searchParams;
+  const uid = sp.get('uid') || ''; 
+  const subj = sp.get('subj') || '（メール件名を記載）';
+  const now  = new Date().toLocaleString();
+
+  const tpl = [
+    '【至急】疑わしいメールを受信しました',
+    '',
+    '■状況',
+    '- 「再認証」等を求めるメールを受信し、リンクを開いてしまった可能性があります。',
+    '- 現在は操作を中断し、この報告を行っています。',
+    '',
+    '■記録',
+    `- 到達ページ: ${location.href}`,
+    `- 端末時刻: ${now}`,
+    uid ? `- 参照ID: ${uid}` : '',
+    '',
+    '■受信メールの情報（分かる範囲で）',
+    `- 件名: ${subj}`,
+    '- 差出人: ',
+    '- 受信日時: ',
+    '- 押したリンク: ',
+    '',
+    '原文の転送またはスクリーンショットを添付します。対応のご指示をお願いします。'
+  ].filter(Boolean).join('\n');
+
+  document.getElementById('tpl').value = tpl;
+
+  document.getElementById('copyBtn').onclick = async ()=>{
+    try{
+      await navigator.clipboard.writeText(tpl);
+      alert('報告テンプレートをコピーしました。メール/チャットに貼り付けて送信してください。');
+    }catch(e){
+      alert('コピーに失敗しました。手動で選択してコピーしてください。');
+    }
+  }
+</script>
+</body>
+</html>
